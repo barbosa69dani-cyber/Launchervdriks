@@ -9,6 +9,12 @@ jobs:
         with: {distribution: temurin, java-version: 17}
       - uses: gradle/actions/setup-gradle@v4
         with: {gradle-version: '8.9'}
-      - run: gradle assembleDebug
+      - run: |
+          raiz=.
+          zip=$(ls *.zip 2>/dev/null | sort -V | tail -1)
+          if [ -n "$zip" ]; then unzip -oq "$zip" -d fonte; raiz=fonte; fi
+          arq=$(find "$raiz" -name settings.gradle | head -1)
+          if [ -z "$arq" ]; then echo "Envie o VidroLauncher_v4.zip para o repositório"; exit 1; fi
+          gradle -p "$(dirname "$arq")" assembleDebug
       - uses: actions/upload-artifact@v4
-        with: {name: VidroLauncher, path: app/build/outputs/apk/debug/*.apk}
+        with: {name: VidroLauncher, path: '**/build/outputs/apk/debug/*.apk'}
